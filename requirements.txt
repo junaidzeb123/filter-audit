@@ -1,0 +1,14 @@
+torch==2.14.1
+torchvision==0.29.1
+diffusers==0.30.3
+transformers==5.16.1
+peft==0.21.3
+accelerate==1.11.0
+safetensors==0.8.0
+torchmetrics==1.9.0
+pycocotools==2.0.10
+numpy==2.2.6
+pandas==2.3.2
+scikit-learn==1.7.0
+matplotlib==3.10.9
+pillow==12.0.0

@@ -1,0 +1,14 @@
+{
+  "local_python": "python",
+  "remote_python": "~/filter-audit-env/bin/python",
+  "remote_dir": "~/filter-audit",
+  "workers": [
+    {"host": "local", "gpu": 0},
+    {"host": "gpu-host-a", "gpu": 0, "generate": true},
+    {"host": "gpu-host-a", "gpu": 1, "generate": true},
+    {"host": "gpu-host-b", "gpu": 0, "generate": true},
+    {"host": "gpu-host-c", "gpu": 0},
+    {"host": "gpu-host-c", "gpu": 1}
+  ],
+  "down": []
+}

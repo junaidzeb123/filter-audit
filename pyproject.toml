@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "synthaudit"
+version = "1.0.0"
+description = "Shared code for the filter-audit study (VLM filtering of diffusion-generated detection data)"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+
+[tool.setuptools]
+packages = ["synthaudit"]

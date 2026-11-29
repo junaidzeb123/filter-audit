@@ -1,0 +1,28 @@
+\section{Analysis}
+\label{sec:analysis}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/qual_voc.jpg}
+\caption{VOC examples. Left: real training instances. Middle: generations accepted by the 2B VLM filter. Right: generations it rejected. Rejected fills are mostly empty or texture-only; accepted ones include both good instances and partial, small or distorted objects.}
+\label{fig:qual}
+\end{figure*}
+
+\paragraph{Why a good ranker is a weak filter.}
+The VLM scores rank generations almost as well as one could hope (AUC above 0.9), yet a 0.5 threshold keeps about half of the unusable ones. The reason is saturation: 52\% of Qwen scores (both sizes) on the strict audit set exceed 0.99, so the threshold cannot separate a clean instance from a partial or melted one that still ``contains a boat'' (\cref{fig:hist}). The question we ask the VLM is also weaker than the human rule: it checks presence, not completeness, realism or whether the object fills the box. Ranking does carry information: keeping only the top 20\% by score raises strict precision to 0.72--0.78. CLIP's calibrated score saturates less (14\% above 0.99) but has similar precision. The rejected images (\cref{fig:qual}, right) are mostly fills with no object at all, which explains the 100\% recall: the filter reliably removes empty boxes and little else.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/score_hist.png}
+\caption{Filter scores for generations annotator 1 judged usable (green) or not (red), log scale. Qwen scores pile up near 1 for both groups.}
+\label{fig:hist}
+\end{figure}
+
+\paragraph{Which classes generate well.}
+Under the strict rule usable rates are similar across VOC classes (bicycle 0.28, boat 0.23, sheep 0.29 for annotator 1). Under the lenient standard they differ more (bicycle 0.67, sheep 0.52, boat 0.34): boats are often generated as hull fragments or water texture. The filter's acceptance follows the same order (bicycle 0.78, sheep 0.63, boat 0.56). On COCO, umbrella has the lowest acceptance (0.41, against 0.72 for giraffe and 0.81 for hydrant) and also the lowest AP in every condition.
+
+\paragraph{What synthetic data changes in the detector.}
+We classify every rare-class detection with score $\ge 0.5$ at $n{=}25$, pooled over seeds, in this order: \emph{correct} (IoU $\ge 0.5$ with a same-class box not yet matched), \emph{duplicate} (IoU $\ge 0.5$ with an already matched box), \emph{poorly localised} (best same-class IoU in $[0.1, 0.5)$), \emph{confused} (IoU $\ge 0.5$ with a box of another of the six classes), or \emph{background} (none of these, including detections on unlabelled objects of other dataset classes). Shares are percentages of all such detections. Synthetic data shifts errors toward background. On VOC, background errors rise from 10.3\% of detections (real only) to 22.5\% (unfiltered) and 19.7\% (filtered); on COCO from 12.6\% to 37.0\% and 26.8\%. At the same time recall at score 0.5 rises slightly (VOC boat 21.3$\to$24.6, COCO hydrant 35.6$\to$47.2 with the filter). Generated instances teach the detector to fire on more object-like regions, which finds a few more true objects and many more false ones; AP, which balances both, barely moves. The filter reduces the extra background errors but does not remove them. Adding all real images also increases the share of background detections (20.4\% VOC, 33.4\% COCO) because the detector becomes more confident overall, so this share alone is not a quality measure; the combination with flat AP is what matters.
+
+\paragraph{Training instability.}
+Eight first attempts out of 288 runs collapsed: their common-class AP@50, whose training data is identical in every condition, fell far below that of all other runs (below 75\% of the dataset median). Three occurred among the first three seeds of the VOC main conditions (filtered, real only, unfiltered 1$\times$), four among VOC selector runs (three CLIP, one Qwen-2B) and one in a COCO size-matched random run. Each was rerun once with the same seed and command; seven reruns were normal and one CLIP run ($n{=}50$, seed 1) collapsed again and is kept in the tables. Because three of the eight collapses (and the repeat) used CLIP-selected data, CLIP selection may make training less stable; we report this rather than exclude the run. All collapsed results are released.
